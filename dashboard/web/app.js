@@ -375,7 +375,7 @@ function renderParams() {
 
     els.paramRam.max = 65536;
     els.paramRam.value = s.ram_budget_mb ?? 2048;
-    els.ramValue.textContent = `${els.paramRam.value} MB`;
+    els.ramValue.textContent = s.ram_budget_mb ? `${s.ram_budget_mb} MB` : '自动';
     els.ramMaxLabel.textContent = '（上限 65536 MB）';
 
     els.loraFile.value = pendingTextareaValues.get('lora_file') ?? (s.lora?.file || '');
@@ -563,12 +563,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 els.paramVram.addEventListener('input', () => {
-    els.vramValue.textContent = `${els.paramVram.value} MB`;
+    els.vramValue.textContent = els.paramVram.value === '0' ? '自动' : `${els.paramVram.value} MB`;
 });
 els.paramVram.addEventListener('change', () => doCmd('settings.set', { key: 'vram_budget_mb', value: parseInt(els.paramVram.value, 10) }));
 
 els.paramRam.addEventListener('input', () => {
-    els.ramValue.textContent = `${els.paramRam.value} MB`;
+    els.ramValue.textContent = els.paramRam.value === '0' ? '自动' : `${els.paramRam.value} MB`;
 });
 els.paramRam.addEventListener('change', () => doCmd('settings.set', { key: 'ram_budget_mb', value: parseInt(els.paramRam.value, 10) }));
 
