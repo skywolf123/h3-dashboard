@@ -1,51 +1,75 @@
 {
   "presets": [
     {
-      "id": "safe-2060",
-      "label_zh": "RTX 2060 安全档",
-      "label_ru": "Безопасный для RTX 2060",
+      "id": "pi-h3-2step",
+      "label_zh": "pi-H3 2 步（最快 · 约 12 分钟/条）",
+      "label_ru": "pi-H3 2 шага",
       "settings": {
-        "canvas": [384, 256],
-        "frames": 56,
-        "steps": 50,
+        "canvas": [832, 480],
+        "frames": 124,
+        "steps": 3,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 6144,
-        "ram_budget_mb": 2048,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
-        "out_name": ""
+        "out_name": "",
+        "lora": {
+          "file": "pi_h3_2step_adapter/diffusion_pytorch_model.safetensors",
+          "strength": 1.0,
+          "preset": null
+        }
+      }
+    },
+    {
+      "id": "fast-17",
+      "label_zh": "17 步 · 832×480（约 27 分钟/条）",
+      "label_ru": "17 шагов 832x480",
+      "settings": {
+        "canvas": [832, 480],
+        "frames": 124,
+        "steps": 17,
+        "seed": 42,
+        "rough_mode": 0,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
+        "refine_strength": 0.45,
+        "out_name": "",
+        "lora": { "file": null, "strength": 1.0, "preset": null }
       }
     },
     {
       "id": "test-fast",
-      "label_zh": "快速测试",
+      "label_zh": "快速测试 · 384×256 / 22 帧",
       "label_ru": "Быстрый тест",
       "settings": {
         "canvas": [384, 256],
-        "frames": 16,
+        "frames": 22,
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 2048,
-        "ram_budget_mb": 1024,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
-        "out_name": ""
+        "out_name": "",
+        "lora": { "file": null, "strength": 1.0, "preset": null }
       }
     },
     {
-      "id": "quality-1280",
-      "label_zh": "高质量 1280×736",
-      "label_ru": "Качество 1280x736",
+      "id": "quality-50step",
+      "label_zh": "50 步 · 832×480（最慢 · 约 62 分钟/条）",
+      "label_ru": "50 шагов 832x480",
       "settings": {
-        "canvas": [1280, 736],
-        "frames": 192,
+        "canvas": [832, 480],
+        "frames": 124,
         "steps": 50,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 10240,
-        "ram_budget_mb": 2048,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
-        "out_name": ""
+        "out_name": "",
+        "lora": { "file": null, "strength": 1.0, "preset": null }
       }
     }
   ]
