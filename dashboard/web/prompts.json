@@ -3,6 +3,7 @@
     {
       "id": "t2va-teapot",
       "mode": "t2va",
+      "label_zh": "茶壶（文生视频）",
       "label_ru": "Чайник (t2va)",
       "prompt": {
         "description": "integrated_multimodal_description: A red ceramic teapot slowly rotates on a pale oak table in daylight. The teapot catches the warm sunlight, its glazed surface reflecting the window and the quiet room. Steam rises gently from the spout as the rotation continues at a steady, peaceful pace.",
@@ -13,6 +14,7 @@
     {
       "id": "t2va-dialog",
       "mode": "t2va",
+      "label_zh": "对白台词（文生视频）",
       "label_ru": "Диалог с репликой (t2va)",
       "prompt": {
         "description": "integrated_multimodal_description: [Shot 1] One unbroken full-body shot of a silver-haired, cat-eared chibi mascot against a clean, warm-white background. She wears a white-and-charcoal pixel-trim jacket, dark boots, a cat-shaped hair clip, and has a gray tail. The locked camera faces her throughout. She begins with both hands relaxed. She brightens, raises her right hand beside her cheek, and makes a clear V sign with two fingers while the others curl. In a bright, cheerful voice she says <d>[Chinese] 好耶！</d> once at about 00:02.500, with her mouth moving to the two syllables. She gives a small wink and holds the final pose, with a gentle tail sway.",
@@ -23,6 +25,7 @@
     {
       "id": "fl2va-victory",
       "mode": "fl2va",
+      "label_zh": "胜利手势（首尾帧）",
       "label_ru": "Победа (fl2va, first+last)",
       "prompt": {
         "description": "integrated_multimodal_description: [Shot 1] One unbroken full-body shot of the same silver-haired, cat-eared chibi mascot between the supplied first and last frames. Keep her white-and-charcoal pixel-trim jacket, dark boots, cat-shaped hair clip, and gray tail consistent. The locked camera faces her against a clean, warm-white background throughout. She begins with both hands relaxed. She brightens, raises her right hand beside her cheek, and makes a clear V sign with two fingers while the others curl. In a bright, cheerful voice she says <d>[Chinese] 好耶！</d> once at about 00:02.500, with her mouth moving to the two syllables. She gives a small wink and holds the final pose, with a gentle tail sway. Match the supplied final frame by the end.",
@@ -33,6 +36,7 @@
     {
       "id": "ref2va-xylophone",
       "mode": "ref2va",
+      "label_zh": "毛毡机器人敲木琴（多模态参考）",
       "label_ru": "Скороход на ксилофоне (ref2va)",
       "prompt": {
         "description": "integrated_multimodal_description: subject_definitions: <Picture 1> is the appearance reference for the small hand-sewn orange felt robot. <Video 1> is the motion reference for the three separate mallet strikes, moving left to right. <Audio 1> is the reference for the sound and ascending pitches of the three wooden notes.\nsummary: A little orange felt robot plays three notes on a miniature wooden xylophone, then looks up with a pleased smile.\nretention_analysis: Preserve the orange felt head and body, dark oval eyes, cream chest panel, short felt limbs, and single round-tipped antenna from <Picture 1>. Transfer the mallet motion from <Video 1> to one of the robot's hands. Match the three pitches and short wooden decay in <Audio 1>.\ndetailed_description: [Shot 1] A single locked medium close-up at tabletop height. The robot and all three wooden bars are visible the whole time. Soft sunlight falls across the pale craft table. The robot holds one small felt-tipped mallet and looks down at the xylophone. It lifts the mallet, taps the left bar at about 00:01.500, lifts it again and taps the middle bar at 00:03.000, then taps the right bar at 00:04.500. Each note starts when the mallet visibly touches its bar and the mallet rebounds right away. It lowers the mallet and looks up at the camera, quietly pleased. The eyes, face and limbs retain their handmade felt textures.",
