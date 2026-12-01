@@ -2,6 +2,7 @@
   "presets": [
     {
       "id": "safe-2060",
+      "label_zh": "RTX 2060 安全档",
       "label_ru": "Безопасный для RTX 2060",
       "settings": {
         "canvas": [384, 256],
@@ -17,6 +18,7 @@
     },
     {
       "id": "test-fast",
+      "label_zh": "快速测试",
       "label_ru": "Быстрый тест",
       "settings": {
         "canvas": [384, 256],
@@ -32,6 +34,7 @@
     },
     {
       "id": "quality-1280",
+      "label_zh": "高质量 1280×736",
       "label_ru": "Качество 1280x736",
       "settings": {
         "canvas": [1280, 736],

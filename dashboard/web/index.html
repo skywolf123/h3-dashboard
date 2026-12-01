@@ -1,108 +1,108 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>H3</title>
+    <title>H3 控制台</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="shell">
 
-    <!-- ── рейл режимов (иконки) ─────────────────────────── -->
-    <nav class="rail" role="tablist" aria-label="Режим">
-        <button class="mode-tab" role="tab" data-mode="t2va" title="Текст → видео+звук" aria-label="Текст → видео">
+    <!-- ── 模式侧栏（图标） ─────────────────────────── -->
+    <nav class="rail" role="tablist" aria-label="模式">
+        <button class="mode-tab" role="tab" data-mode="t2va" title="文本 → 视频+音频" aria-label="文本生视频">
             <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h8"/><path d="M11 11l3 2-3 2z"/></svg>
         </button>
-        <button class="mode-tab" role="tab" data-mode="fl2va" title="Первый+последний кадр → видео" aria-label="Кадры → видео">
+        <button class="mode-tab" role="tab" data-mode="fl2va" title="首帧+尾帧 → 视频" aria-label="首尾帧生视频">
             <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 11l4-3 3 2 3-3 2 2"/></svg>
         </button>
-        <button class="mode-tab" role="tab" data-mode="ref2va" title="Референсы → видео" aria-label="Референсы → видео">
+        <button class="mode-tab" role="tab" data-mode="ref2va" title="参考素材 → 视频" aria-label="参考生视频">
             <svg viewBox="0 0 16 16"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="7" y="7" width="7" height="7" rx="1"/></svg>
         </button>
-        <button class="mode-tab" role="tab" data-mode="refine" title="Улучшение видео" aria-label="Улучшение видео">
+        <button class="mode-tab" role="tab" data-mode="refine" title="视频增强" aria-label="视频增强">
             <svg viewBox="0 0 16 16"><path d="M8 1.5l1.8 4 4.2.4-3.2 2.8.9 4.1L8 10.6l-3.7 2.2.9-4.1L2 5.9l4.2-.4z"/></svg>
         </button>
         <div class="rail-sep"></div>
-        <button id="btn-rescan" class="rail-btn" title="Пересканировать сервис" aria-label="Пересканировать">
+        <button id="btn-rescan" class="rail-btn" title="重新扫描服务" aria-label="重新扫描">
             <svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 1.5V5H10"/></svg>
         </button>
-        <span id="service-status" class="rail-dot" title="Статус сервиса"></span>
-        <span id="mock-badge" class="badge mock hidden">MOCK</span>
+        <span id="service-status" class="rail-dot" title="服务状态"></span>
+        <span id="mock-badge" class="badge mock hidden">模拟</span>
     </nav>
 
-    <!-- ── центр: работа ─────────────────────────────────── -->
+    <!-- ── 中部：工作区 ─────────────────────────────────── -->
     <main class="work">
         <div class="topline">
             <h1 class="brand">H3</h1>
             <button class="burger" onclick="document.body.classList.toggle('cfg')">
-                <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Настройки
+                <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg>设置
             </button>
         </div>
 
-        <!-- вход по режиму -->
+        <!-- 按模式切换的输入区 -->
         <section class="card">
             <div id="input-slots" class="input-slots"></div>
             <div class="prompt-fields">
                 <div class="field">
-                    <label for="prompt-description">Описание сцены</label>
-                    <textarea id="prompt-description" data-field="description" placeholder="Кот печатает на машинке под дождём, крупный план"></textarea>
+                    <label for="prompt-description">场景描述</label>
+                    <textarea id="prompt-description" data-field="description" placeholder="雨中的小猫在打字机上敲字，特写镜头"></textarea>
                 </div>
                 <div class="field">
-                    <label for="prompt-soundscape">Звуки</label>
-                    <textarea id="prompt-soundscape" data-field="soundscape" class="short" placeholder="стук клавиш, гром"></textarea>
+                    <label for="prompt-soundscape">音效</label>
+                    <textarea id="prompt-soundscape" data-field="soundscape" class="short" placeholder="键盘敲击声、雷声"></textarea>
                 </div>
                 <div class="field">
-                    <label for="prompt-music">Музыка</label>
-                    <textarea id="prompt-music" data-field="music" class="short" placeholder="джаз, медленно"></textarea>
+                    <label for="prompt-music">配乐</label>
+                    <textarea id="prompt-music" data-field="music" class="short" placeholder="爵士乐，缓慢"></textarea>
                 </div>
             </div>
             <div class="template-row">
                 <select id="template-select" class="select">
-                    <option value="">— Шаблон —</option>
+                    <option value="">— 模板 —</option>
                 </select>
-                <button id="btn-template-load" class="btn btn-secondary">Загрузить</button>
+                <button id="btn-template-load" class="btn btn-secondary">载入</button>
             </div>
         </section>
 
-        <!-- запуск -->
+        <!-- 启动区 -->
         <div class="runbar">
             <div id="validation-errors" class="validation-errors hidden"></div>
-            <button id="btn-generate" class="btn btn-primary btn-large">Запустить</button>
+            <button id="btn-generate" class="btn btn-primary btn-large">开始生成</button>
         </div>
 
-        <!-- очередь -->
+        <!-- 队列 -->
         <section class="section">
             <div class="section-head">
-                <h2>Очередь</h2>
-                <button id="btn-clear-done" class="btn btn-secondary btn-sm">Очистить завершённые</button>
+                <h2>队列</h2>
+                <button id="btn-clear-done" class="btn btn-secondary btn-sm">清除已完成</button>
             </div>
             <div id="queue-cards" class="queue-cards"></div>
         </section>
 
-        <!-- галерея -->
+        <!-- 画廊 -->
         <section class="section">
-            <div class="section-head"><h2>Галерея</h2></div>
+            <div class="section-head"><h2>画廊</h2></div>
             <div id="gallery-grid" class="gallery-grid"></div>
         </section>
     </main>
 
-    <!-- ── инспектор настроек ────────────────────────────── -->
+    <!-- ── 参数面板 ────────────────────────────── -->
     <aside class="insp" id="insp">
         <button class="insp-x" onclick="document.body.classList.remove('cfg')">✕</button>
 
-        <h3>Видеокарта</h3>
+        <h3>显卡</h3>
         <div id="gpu-cards" class="gpu-cards"></div>
 
-        <h3>Пресет</h3>
+        <h3>预设</h3>
         <div class="preset-row">
             <select id="preset-select" class="select">
-                <option value="">— Выбрать пресет —</option>
+                <option value="">— 选择预设 —</option>
             </select>
-            <button id="btn-preset-apply" class="btn btn-primary">Применить</button>
+            <button id="btn-preset-apply" class="btn btn-primary">应用</button>
         </div>
 
-        <h3>Canvas</h3>
+        <h3>画布</h3>
         <div class="canvas-presets">
             <button type="button" class="btn btn-preset" data-canvas="384,256">384×256</button>
             <button type="button" class="btn btn-preset" data-canvas="768,512">768×512</button>
@@ -110,68 +110,68 @@
         </div>
         <div class="canvas-manual">
             <div class="field">
-                <label for="canvas-w">Ширина</label>
+                <label for="canvas-w">宽度</label>
                 <input type="number" id="canvas-w" min="144" max="1920" step="32" placeholder="W">
             </div>
             <div class="field">
-                <label for="canvas-h">Высота</label>
+                <label for="canvas-h">高度</label>
                 <input type="number" id="canvas-h" min="144" max="1088" step="32" placeholder="H">
             </div>
-            <button id="btn-canvas-set" class="btn btn-secondary">Применить</button>
+            <button id="btn-canvas-set" class="btn btn-secondary">应用</button>
         </div>
 
-        <h3>Кадры и seed</h3>
+        <h3>帧数与种子</h3>
         <div class="param-grid">
             <div class="field">
-                <label for="param-frames">Кадры</label>
+                <label for="param-frames">帧数</label>
                 <input type="number" id="param-frames" min="16" max="256" step="1">
             </div>
             <div class="field">
-                <label for="param-steps">Шаги</label>
+                <label for="param-steps">步数</label>
                 <input type="number" id="param-steps" min="1" max="100" step="1">
             </div>
             <div class="field">
-                <label for="param-seed">Seed</label>
+                <label for="param-seed">种子</label>
                 <input type="number" id="param-seed" min="0" max="2147483647" step="1">
             </div>
-            <label class="checkbox-label" title="Пропуск пересчёта K/V в attention: быстрее, но движение и звук могут отклониться">
+            <label class="checkbox-label" title="跳过注意力中 K/V 的重算：更快，但动作和声音可能偏离">
                 <input type="checkbox" id="param-rough">
                 <span>Rough Mode</span>
-                <button type="button" id="btn-rough-help" class="help-btn" aria-label="Справка о режиме">?</button>
+                <button type="button" id="btn-rough-help" class="help-btn" aria-label="关于该模式的说明">?</button>
             </label>
         </div>
 
-        <h3>Бюджеты</h3>
+        <h3>预算</h3>
         <div class="field budget-group">
-            <label>VRAM (MB) <span id="vram-max-label"></span></label>
+            <label>显存 VRAM (MB) <span id="vram-max-label"></span></label>
             <input type="range" id="param-vram" min="0" max="32768" step="256">
             <output id="vram-value"></output>
         </div>
         <div class="field budget-group">
-            <label>RAM (MB) <span id="ram-max-label"></span></label>
+            <label>内存 RAM (MB) <span id="ram-max-label"></span></label>
             <input type="range" id="param-ram" min="512" max="65536" step="256">
             <output id="ram-value"></output>
         </div>
 
         <h3>LoRA</h3>
         <div class="lora-row">
-            <input type="text" id="lora-file" placeholder="Файл или пресет" list="lora-files">
+            <input type="text" id="lora-file" placeholder="文件或预设" list="lora-files">
             <datalist id="lora-files"></datalist>
             <input type="number" id="lora-strength" min="0" max="2" step="0.05" placeholder="0.8">
             <select id="lora-preset" class="select">
-                <option value="">— Preset —</option>
+                <option value="">— 预设 —</option>
             </select>
         </div>
 
-        <h3>Refine</h3>
+        <h3>增强 Refine</h3>
         <div class="field">
-            <label for="param-refine-strength">Сила</label>
+            <label for="param-refine-strength">强度</label>
             <input type="number" id="param-refine-strength" min="0" max="1" step="0.01">
         </div>
 
-        <h3>Имя файла</h3>
+        <h3>文件名</h3>
         <div class="field">
-            <input type="text" id="param-out-name" placeholder="без расширения">
+            <input type="text" id="param-out-name" placeholder="不含扩展名">
         </div>
     </aside>
 
@@ -180,15 +180,15 @@
 <div id="modal-rough-help" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-rough-title">
         <div class="modal-head">
-            <span id="modal-rough-title">Rough Mode — как работает</span>
-            <button type="button" id="modal-rough-x" class="modal-x" aria-label="Закрыть">✕</button>
+            <span id="modal-rough-title">Rough Mode 工作原理</span>
+            <button type="button" id="modal-rough-x" class="modal-x" aria-label="关闭">✕</button>
         </div>
-        <p><b>Что делает:</b> пропускает пересчёт K/V в attention на каждом шаге диффузии.</p>
-        <p><b>Что даёт:</b> генерация примерно на 10% быстрее.</p>
-        <p><b>Цена:</b> движение и звук могут отклониться от промпта.</p>
-        <p><b>Совет:</b> включай для драфтов, выключай для финального рендера.</p>
-        <p class="hint-note">У генератора есть режимы 2–3 — экономия сильнее, отклонения заметнее.
-           Панель использует режимы 0–1.</p>
+        <p><b>做什么：</b>在扩散的每一步跳过注意力中 K/V 的重算。</p>
+        <p><b>好处：</b>生成大约快 10%。</p>
+        <p><b>代价：</b>动作和声音可能与提示词偏离。</p>
+        <p><b>建议：</b>草稿时开启，最终渲染时关闭。</p>
+        <p class="hint-note">生成器本身支持 2–3 档，省得更多但偏离也更明显。
+           本面板使用 0–1 档。</p>
     </div>
 </div>
 
