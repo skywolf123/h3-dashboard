@@ -59,8 +59,9 @@ DEFAULT_SETTINGS = {
     "steps": 50,
     "seed": 42,
     "rough_mode": 0,
-    "vram_budget_mb": 6144,
-    "ram_budget_mb": 2048,
+    # 0 = 由引擎按可用容量自动规划（充分利用显存，让更多权重常驻）
+    "vram_budget_mb": 0,
+    "ram_budget_mb": 0,
     "lora": {"file": None, "strength": 0.8, "preset": None},
     "refine_strength": 0.45,
     "out_name": "",
@@ -292,7 +293,8 @@ def get_gpus() -> list[dict[str, Any]]:
                 "total_mb": total_mb,
                 "used_mb": used_mb,
                 "free_mb": total_mb - used_mb,
-                "temp_c": int(temp),
+                # nvidia-smi 的温度可能是 "51.69" 这样的浮点，直接 int() 会抛异常
+                "temp_c": int(float(temp)),
                 "busy_procs": [],
             }
 
@@ -883,10 +885,11 @@ class JobWorker:
                 args.extend(["--refine-input-video", str(UPLOADS_DIR / inputs["refine_video"])])
                 args.extend(["--refine-strength", str(refine_strength)])
 
+        # 生成器只接受 --lora PATH 与 --lora-scale VALUE 两个独立参数
         if lora.get("file"):
-            args.extend(["--lora", f"{lora['file']}:{lora['strength']}"])
-        if lora.get("preset"):
-            args.extend(["--lora-preset", lora["preset"]])
+            args.extend(["--lora", str(lora["file"])])
+            args.extend(["--lora-scale", str(lora.get("strength", 1.0))])
+        # 注：当前生成器版本不支持 --lora-preset，预设通过 lora.file 指定
 
         # 生成器环境变量
         env = os.environ.copy()
@@ -1219,7 +1222,7 @@ def main():
     DashboardHandler.worker = worker
     DashboardHandler.root = ROOT
 
-    server = ThreadingHTTPServer((args.host, args.port), DashboardHandler)
+    server = ThreadingHTTPServer((args.host, args.port), ThreadingHTTPServer)
     print(f"h3-dashboard 已启动：http://{args.host}:{args.port} (mock={MOCK_MODE})", flush=True)
     try:
         server.serve_forever()
