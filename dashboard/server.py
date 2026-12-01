@@ -59,7 +59,7 @@ DEFAULT_SETTINGS = {
     "steps": 50,
     "seed": 42,
     "rough_mode": 0,
-    # 0 = 由引擎按可用容量自动规划（充分利用显存，让更多权重常驻）
+    # 0 = 由引擎按可用容量自动规划（充分利用显存，把更多权重常驻）
     "vram_budget_mb": 0,
     "ram_budget_mb": 0,
     "lora": {"file": None, "strength": 0.8, "preset": None},
@@ -1222,7 +1222,7 @@ def main():
     DashboardHandler.worker = worker
     DashboardHandler.root = ROOT
 
-    server = ThreadingHTTPServer((args.host, args.port), ThreadingHTTPServer)
+    server = ThreadingHTTPServer((args.host, args.port), DashboardHandler)
     print(f"h3-dashboard 已启动：http://{args.host}:{args.port} (mock={MOCK_MODE})", flush=True)
     try:
         server.serve_forever()
