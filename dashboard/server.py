@@ -59,9 +59,10 @@ DEFAULT_SETTINGS = {
     "steps": 50,
     "seed": 42,
     "rough_mode": 0,
-    # 0 = 由引擎按可用容量自动规划（充分利用显存，把更多权重常驻）
-    "vram_budget_mb": 0,
-    "ram_budget_mb": 0,
+    # 显式预算，留出余量：0（自动）会把规划峰值顶到可用上限，
+    # 运行时判定「可用 < 峰值」而失败（8GB 卡上尤其明显）。
+    "vram_budget_mb": 6900,
+    "ram_budget_mb": 6000,
     "lora": {"file": None, "strength": 0.8, "preset": None},
     "refine_strength": 0.45,
     "out_name": "",
@@ -235,11 +236,14 @@ def parse_multipart(body: bytes, content_type: str) -> tuple[dict[str, str], dic
 # GPU 探测
 # ============================================================
 
-_GPU_ORDER_CACHE: list[str] = []  # 生成器枚举顺序下的 GPU 名称（下标 = -g 参数）
+# 生成器（Vulkan）枚举到的设备：[{"index": int, "name": str, "rscore": int}]
+# index 就是 -g 参数的真实取值，必须原样保留：核显常常排在 0，
+# 若按「过滤后剩下的卡」重新编号，独显的索引会被抹成 0，生成就会跑到核显上。
+_GPU_ORDER_CACHE: list[dict[str, Any]] = []
 
 
-def _generator_gpu_order() -> list[str]:
-    """按生成器（Vulkan）看到的顺序返回 GPU 名称。行下标 = -g 参数。"""
+def _generator_gpu_order() -> list[dict[str, Any]]:
+    """按生成器（Vulkan）看到的设备返回 [{index, name, rscore}]，index 即 -g 取值。"""
     global _GPU_ORDER_CACHE
     if _GPU_ORDER_CACHE:
         return _GPU_ORDER_CACHE
@@ -252,16 +256,29 @@ def _generator_gpu_order() -> list[str]:
             timeout=60,
             errors="replace",
         )
-        order: list[str] = []
+        order: list[dict[str, Any]] = []
+        seen: set[int] = set()
         for line in (probe.stdout + probe.stderr).splitlines():
-            m = re.match(r"^\[(\d+) (.+?)\]\s+queueC=", line)
-            if m and m.group(2) not in order:
-                order.append(m.group(2))
+            m = re.match(r"^\[(\d+) (.+?)\]\s+queueC=.*?r-score=(-?\d+)", line)
+            if not m:
+                continue
+            idx = int(m.group(1))
+            if idx in seen:
+                continue
+            seen.add(idx)
+            order.append({"index": idx, "name": m.group(2), "rscore": int(m.group(3))})
         if order:
             _GPU_ORDER_CACHE = order
     except Exception:
         pass
     return _GPU_ORDER_CACHE
+
+
+def _pick_default_gpu(gpus: list[dict[str, Any]]) -> int:
+    """挑最合适的设备索引：优先 r-score 最高者（独显），其次列表首位。"""
+    if not gpus:
+        return 0
+    return max(gpus, key=lambda g: g.get("rscore", 0))["index"]
 
 
 def get_gpus() -> list[dict[str, Any]]:
@@ -321,15 +338,25 @@ def get_gpus() -> list[dict[str, Any]]:
         except Exception:
             pass
 
-        # 顺序 = 生成器；若探测失败则用 nvidia-smi 的顺序
+        # 索引必须沿用生成器枚举到的真实值；探测失败时才退回 nvidia-smi 顺序
         order = _generator_gpu_order()
-        gpus = []
-        keys = [n for n in order if n in by_name] + [n for n in by_name if n not in order]
-        for i, name in enumerate(keys):
-            g = dict(by_name[name])
+        gpus: list[dict[str, Any]] = []
+        for dev in order:
+            info = by_name.get(dev["name"])
+            if info is None:
+                continue
+            g = dict(info)
             g.pop("uuid", None)
-            g["index"] = i
+            g["index"] = dev["index"]
+            g["rscore"] = dev.get("rscore", 0)
             gpus.append(g)
+        if not gpus:
+            for i, name in enumerate(by_name):
+                g = dict(by_name[name])
+                g.pop("uuid", None)
+                g["index"] = i
+                g["rscore"] = 0
+                gpus.append(g)
         return gpus
     except Exception:
         return []
@@ -537,6 +564,9 @@ class State:
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
             gpus = get_gpus()
+            # 首次运行（或换过显卡）时，别把 gpu 留在核显的 0 号位上
+            if gpus and self.settings.get("gpu") not in {g.get("index") for g in gpus}:
+                self.settings["gpu"] = _pick_default_gpu(gpus)
             service = {
                 "exe": str(GENERATOR_EXE),
                 "models_ok": MODELS_DIR.exists(),
@@ -603,12 +633,18 @@ class State:
             errors.append("未找到 GPU——无法生成")
             return {"ok": False, "errors": errors}
         gpu_idx = self.settings.get("gpu", 0)
-        if not (0 <= gpu_idx < len(gpus)):
-            errors.append(f"gpu: 索引 {gpu_idx} 不在列表内（共 {len(gpus)} 张卡）")
-            gpu_idx = 0
+        # 按 -g 的真实索引查找，而不是列表下标（核显会占用 0 号位）
+        gpu = next((g for g in gpus if g.get("index") == gpu_idx), None)
+        if gpu is None:
+            errors.append(
+                f"gpu: 索引 {gpu_idx} 不在可用设备内（"
+                + "、".join(f"{g.get('index')}={g.get('name')}" for g in gpus)
+                + "）"
+            )
+            gpu = max(gpus, key=lambda g: g.get("rscore", 0))
 
-        if gpus and 0 <= gpu_idx < len(gpus):
-            free_mb = gpus[gpu_idx]["free_mb"]
+        if gpu is not None:
+            free_mb = gpu["free_mb"]
             if free_mb < 8000:
                 canvas = self.settings.get("canvas", [384, 256])
                 frames = self.settings.get("frames", 56)
@@ -885,10 +921,8 @@ class JobWorker:
                 args.extend(["--refine-input-video", str(UPLOADS_DIR / inputs["refine_video"])])
                 args.extend(["--refine-strength", str(refine_strength)])
 
-        # 生成器只接受 --lora PATH 与 --lora-scale VALUE 两个独立参数
         if lora.get("file"):
-            args.extend(["--lora", str(lora["file"])])
-            args.extend(["--lora-scale", str(lora.get("strength", 1.0))])
+            args.extend(["--lora", str(lora["file"]), "--lora-scale", str(lora.get("strength", 1.0))])
         # 注：当前生成器版本不支持 --lora-preset，预设通过 lora.file 指定
 
         # 生成器环境变量

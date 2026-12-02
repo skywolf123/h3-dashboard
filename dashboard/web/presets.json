@@ -5,13 +5,16 @@
       "label_zh": "pi-H3 2 步（最快 · 约 12 分钟/条）",
       "label_ru": "pi-H3 2 шага",
       "settings": {
-        "canvas": [832, 480],
+        "canvas": [
+          832,
+          480
+        ],
         "frames": 124,
         "steps": 3,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
-        "ram_budget_mb": 0,
+        "vram_budget_mb": 6900,
+        "ram_budget_mb": 6000,
         "refine_strength": 0.45,
         "out_name": "",
         "lora": {
@@ -26,16 +29,23 @@
       "label_zh": "17 步 · 832×480（约 27 分钟/条）",
       "label_ru": "17 шагов 832x480",
       "settings": {
-        "canvas": [832, 480],
+        "canvas": [
+          832,
+          480
+        ],
         "frames": 124,
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
-        "ram_budget_mb": 0,
+        "vram_budget_mb": 6900,
+        "ram_budget_mb": 6000,
         "refine_strength": 0.45,
         "out_name": "",
-        "lora": { "file": null, "strength": 1.0, "preset": null }
+        "lora": {
+          "file": null,
+          "strength": 1.0,
+          "preset": null
+        }
       }
     },
     {
@@ -43,16 +53,23 @@
       "label_zh": "快速测试 · 384×256 / 22 帧",
       "label_ru": "Быстрый тест",
       "settings": {
-        "canvas": [384, 256],
+        "canvas": [
+          384,
+          256
+        ],
         "frames": 22,
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
-        "ram_budget_mb": 0,
+        "vram_budget_mb": 6900,
+        "ram_budget_mb": 6000,
         "refine_strength": 0.45,
         "out_name": "",
-        "lora": { "file": null, "strength": 1.0, "preset": null }
+        "lora": {
+          "file": null,
+          "strength": 1.0,
+          "preset": null
+        }
       }
     },
     {
@@ -60,16 +77,23 @@
       "label_zh": "50 步 · 832×480（最慢 · 约 62 分钟/条）",
       "label_ru": "50 шагов 832x480",
       "settings": {
-        "canvas": [832, 480],
+        "canvas": [
+          832,
+          480
+        ],
         "frames": 124,
         "steps": 50,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
-        "ram_budget_mb": 0,
+        "vram_budget_mb": 6900,
+        "ram_budget_mb": 6000,
         "refine_strength": 0.45,
         "out_name": "",
-        "lora": { "file": null, "strength": 1.0, "preset": null }
+        "lora": {
+          "file": null,
+          "strength": 1.0,
+          "preset": null
+        }
       }
     }
   ]

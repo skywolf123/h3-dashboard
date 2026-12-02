@@ -223,7 +223,7 @@ function renderGPU() {
         const free = gpu.free_mb ?? (gpu.total_mb - gpu.used_mb);
         const total = gpu.total_mb;
         const usedPct = total ? (gpu.used_mb / total) * 100 : 0;
-        const isSelected = idx === selectedGpu;
+        const isSelected = gpu.index === selectedGpu;
         let memClass = '';
         if (usedPct > 90) memClass = 'danger';
         else if (usedPct > 75) memClass = 'warning';
@@ -236,7 +236,7 @@ function renderGPU() {
             tempHtml = `<span class="gpu-temp ${tempClass}" title="GPU 温度">${temp}\u00b0C</span>`;
         }
         return `
-            <div class="gpu-card${isSelected ? ' selected' : ''}" data-gpu-index="${idx}">
+            <div class="gpu-card${isSelected ? ' selected' : ''}" data-gpu-index="${gpu.index}">
                 <div class="gpu-card-header">
                     <span class="gpu-card-name">${escapeHtml(gpu.name)}</span>
                     <span class="gpu-card-index">GPU ${gpu.index} ${tempHtml}</span>
@@ -352,7 +352,7 @@ function renderPrompt() {
 function renderParams() {
     const s = state.settings || {};
     const gpus = state.gpus || [];
-    const selectedGpu = gpus[s.gpu] || gpus[0];
+    const selectedGpu = gpus.find(g => g.index === s.gpu) || gpus[0];
     const freeMb = selectedGpu ? (selectedGpu.free_mb ?? (selectedGpu.total_mb - selectedGpu.used_mb)) : 8192;
 
     els.paramFrames.value = s.frames ?? 56;
