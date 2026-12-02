@@ -167,6 +167,16 @@ def now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+# 中日韩字符；<d>…</d> 是配音台词标记，其中的中文是引擎支持的，不算违规
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+_DIALOGUE_RE = re.compile(r"<d>.*?</d>", re.S)
+
+
+def _cjk_outside_dialogue(text: str) -> bool:
+    """提示词在 <d> 语音标记之外是否含中日韩字符（引擎分词器只覆盖英文）。"""
+    return bool(_CJK_RE.search(_DIALOGUE_RE.sub("", text or "")))
+
+
 def read_json_file(path: Path, default: Any) -> Any:
     try:
         if path.exists():
@@ -625,6 +635,14 @@ class State:
                 errors.append("模式 ref2va：参考图槽位为空")
         elif mode == "refine" and not self.inputs["refine_video"]:
             errors.append("模式 refine：待增强视频槽位为空")
+
+        # 提示词语言：引擎的分词器只覆盖英文，<d>…</d> 语音标记之外的中日韩字符
+        # 会让条件序列失效，所以在这里提前拦下并说明原因
+        for field, label in (("description", "场景描述"), ("soundscape", "音效"), ("music", "配乐")):
+            if _cjk_outside_dialogue(self.settings["prompt"].get(field, "") or ""):
+                errors.append(
+                    f"{label}含中文：提示词须用英文（中文只能写在 <d>[Chinese]…</d> 语音标记里）"
+                )
 
         # canvas/frames 受 GPU 显存限制
         gpus = get_gpus() if gpus is None else gpus
