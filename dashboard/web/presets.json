@@ -13,8 +13,8 @@
         "steps": 3,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 6900,
-        "ram_budget_mb": 6000,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
         "lora": {
@@ -37,8 +37,8 @@
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 6900,
-        "ram_budget_mb": 6000,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
         "lora": {
@@ -61,8 +61,8 @@
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 6900,
-        "ram_budget_mb": 6000,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
         "lora": {
@@ -85,8 +85,8 @@
         "steps": 50,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 6900,
-        "ram_budget_mb": 6000,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
         "lora": {

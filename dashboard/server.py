@@ -59,10 +59,9 @@ DEFAULT_SETTINGS = {
     "steps": 50,
     "seed": 42,
     "rough_mode": 0,
-    # 显式预算，留出余量：0（自动）会把规划峰值顶到可用上限，
-    # 运行时判定「可用 < 峰值」而失败（8GB 卡上尤其明显）。
-    "vram_budget_mb": 6900,
-    "ram_budget_mb": 6000,
+    # 0 = 由引擎按可用容量自动规划（充分利用显存，把更多权重常驻）
+    "vram_budget_mb": 0,
+    "ram_budget_mb": 0,
     "lora": {"file": None, "strength": 0.8, "preset": None},
     "refine_strength": 0.45,
     "out_name": "",
