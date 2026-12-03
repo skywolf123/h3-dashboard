@@ -146,7 +146,7 @@
             </div>
             <label class="checkbox-label" title="跳过注意力中 K/V 的重算：更快，但动作和声音可能偏离">
                 <input type="checkbox" id="param-rough">
-                <span>Rough Mode</span>
+                <span>粗略模式</span>
                 <button type="button" id="btn-rough-help" class="help-btn" aria-label="关于该模式的说明">?</button>
             </label>
         </div>
@@ -196,15 +196,15 @@
 <div id="modal-rough-help" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-rough-title">
         <div class="modal-head">
-            <span id="modal-rough-title">Rough Mode 工作原理</span>
+            <span id="modal-rough-title">粗略模式工作原理</span>
             <button type="button" id="modal-rough-x" class="modal-x" aria-label="关闭">✕</button>
         </div>
-        <p><b>做什么：</b>在扩散的每一步跳过注意力中 K/V 的重算。</p>
-        <p><b>好处：</b>生成大约快 10%。</p>
-        <p><b>代价：</b>动作和声音可能与提示词偏离。</p>
+        <p><b>做什么：</b>跳过注意力中 K/V 的重算，直接沿用上一轮的结果。</p>
+        <p><b>档位：</b>生成器支持四档——0 精确、1 仅文本近似、2 全部近似、3 全部冻结。
+           本面板只开放 0 和 1。</p>
+        <p><b>好处：</b>更快。官方基准里 0 档 25.5 分钟，1 档 23.5 分钟，2 档 22.5 分钟。</p>
+        <p><b>代价：</b>动作和声音可能与提示词偏离，档位越高越明显。</p>
         <p><b>建议：</b>草稿时开启，最终渲染时关闭。</p>
-        <p class="hint-note">生成器本身支持 2–3 档，省得更多但偏离也更明显。
-           本面板使用 0–1 档。</p>
     </div>
 </div>
 
