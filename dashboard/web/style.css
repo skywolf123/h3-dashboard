@@ -392,3 +392,16 @@ textarea.invalid {
     border-color: #e5484d !important;
     box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.18) !important;
 }
+
+/* 帧数等数值档位按钮组（与画布预设一致） */
+.frame-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+/* 帧数：档位按钮下面的自定义输入框 */
+.frame-input {
+    margin-top: 8px;
+}

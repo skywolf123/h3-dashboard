@@ -44,8 +44,9 @@ const els = {
     btnTemplateLoad: document.getElementById('btn-template-load'),
     canvasW: document.getElementById('canvas-w'),
     canvasH: document.getElementById('canvas-h'),
-    canvasPresets: document.querySelectorAll('.btn-preset'),
+    canvasPresets: document.querySelectorAll('.canvas-presets .btn-preset'),
     paramFrames: document.getElementById('param-frames'),
+    framePresets: document.querySelectorAll('#frame-presets .btn-preset'),
     paramSteps: document.getElementById('param-steps'),
     paramSeed: document.getElementById('param-seed'),
     paramRough: document.getElementById('param-rough'),
@@ -356,7 +357,7 @@ function renderParams() {
     const selectedGpu = gpus.find(g => g.index === s.gpu) || gpus[0];
     const freeMb = selectedGpu ? (selectedGpu.free_mb ?? (selectedGpu.total_mb - selectedGpu.used_mb)) : 8192;
 
-    syncFramesSelect(s.frames ?? 56);
+    syncFramePresets(s.frames ?? 56);
     els.paramSteps.value = s.steps ?? 50;
     els.paramSeed.value = s.seed ?? 42;
     els.paramRough.checked = !!s.rough_mode;
@@ -572,6 +573,7 @@ function commitCanvas() {
 
 // 单值输入：失焦或回车提交，超范围标红
 const SCALAR_LIMITS = {
+    frames: { min: 16, max: 256, label: '帧数' },
     steps: { min: 1, max: 100, label: '步数' },
     seed: { min: 0, max: 2147483647, label: '种子' },
 };
@@ -590,26 +592,23 @@ function bindNumberInput(input, key) {
         if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
     });
 }
+bindNumberInput(els.paramFrames, 'frames');
 bindNumberInput(els.paramSteps, 'steps');
 bindNumberInput(els.paramSeed, 'seed');
 
-// 帧数用下拉，选项是引擎实际支持的档位（引擎会把请求值向上取整到这些值）
-function syncFramesSelect(frames) {
-    const sel = els.paramFrames;
-    if (!sel) return;
-    const v = String(frames);
-    if (!Array.from(sel.options).some(o => o.value === v)) {
-        const opt = document.createElement('option');
-        opt.value = v;
-        opt.textContent = `${frames} 帧 · ${(frames / 24).toFixed(2)} 秒（自定义）`;
-        sel.appendChild(opt);
-    }
-    sel.value = v;
+// 帧数：按钮组选常用档位，也可以直接在下面的输入框里填任意值
+function syncFramePresets(frames) {
+    els.framePresets.forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.frames, 10) === frames);
+    });
+    if (els.paramFrames) els.paramFrames.value = frames;
 }
 
-els.paramFrames.addEventListener('change', () => {
-    const v = parseInt(els.paramFrames.value, 10);
-    if (!isNaN(v)) doCmd('settings.set', { key: 'frames', value: v });
+els.framePresets.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const v = parseInt(btn.dataset.frames, 10);
+        if (!isNaN(v)) doCmd('settings.set', { key: 'frames', value: v });
+    });
 });
 
 els.paramRough.addEventListener('change', () => doCmd('settings.set', { key: 'rough_mode', value: els.paramRough.checked ? 1 : 0 }));
