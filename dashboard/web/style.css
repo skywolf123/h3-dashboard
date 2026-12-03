@@ -261,8 +261,8 @@ textarea:focus, input:focus, select:focus {
 .canvas-manual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; margin-top: 8px; }
 .canvas-manual .field { margin-top: 0; }
 .canvas-manual .btn { width: auto; }
-.param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
-.param-grid .field:first-child, .param-grid .field:nth-child(2) { margin-top: 0; }
+.param-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; margin-top: 8px; }
+.param-grid .field { margin-top: 0; }
 .checkbox-label {
     grid-column: 1 / -1;
     display: flex; align-items: center; gap: 8px; margin-top: 14px;
@@ -398,10 +398,5 @@ textarea.invalid {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
 }
 
-/* 帧数：档位按钮下面的自定义输入框 */
-.frame-input {
-    margin-top: 8px;
-}
