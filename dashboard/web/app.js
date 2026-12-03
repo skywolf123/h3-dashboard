@@ -52,9 +52,11 @@ const els = {
     paramRough: document.getElementById('param-rough'),
     btnRoughHelp: document.getElementById('btn-rough-help'),
     paramVram: document.getElementById('param-vram'),
+    vramNumber: document.getElementById('vram-number'),
     vramValue: document.getElementById('vram-value'),
     vramMaxLabel: document.getElementById('vram-max-label'),
     paramRam: document.getElementById('param-ram'),
+    ramNumber: document.getElementById('ram-number'),
     ramValue: document.getElementById('ram-value'),
     ramMaxLabel: document.getElementById('ram-max-label'),
     loraFile: document.getElementById('lora-file'),
@@ -368,13 +370,18 @@ function renderParams() {
         btn.classList.toggle('active', canvas[0] === w && canvas[1] === h);
     });
 
-    els.paramVram.max = freeMb;
-    els.paramVram.value = Math.min(s.vram_budget_mb ?? Math.min(6144, freeMb), freeMb);
+    // 滑块范围按物理显存给，不按「当前空闲」——空闲可能被别的进程（WSL/VM）占着，
+    // 跟着空闲走会让滑块失去意义；空闲量放在标签里提示。
+    const capMb = selectedGpu && selectedGpu.total_mb ? selectedGpu.total_mb : freeMb;
+    els.paramVram.max = capMb;
+    els.paramVram.value = Math.min(s.vram_budget_mb ?? Math.min(6144, capMb), capMb);
+    els.vramNumber.value = s.vram_budget_mb ? s.vram_budget_mb : '';
     els.vramValue.textContent = s.vram_budget_mb ? `${s.vram_budget_mb} MB` : '自动';
-    els.vramMaxLabel.textContent = `（上限 ${freeMb} MB）`;
+    els.vramMaxLabel.textContent = `（显存 ${capMb} MB，当前空闲 ${freeMb} MB）`;
 
     els.paramRam.max = 65536;
     els.paramRam.value = s.ram_budget_mb ?? 2048;
+    els.ramNumber.value = s.ram_budget_mb ? s.ram_budget_mb : '';
     els.ramValue.textContent = s.ram_budget_mb ? `${s.ram_budget_mb} MB` : '自动';
     els.ramMaxLabel.textContent = '（上限 65536 MB）';
 
@@ -562,15 +569,35 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !document.getElementById('modal-rough-help').hidden) closeRoughHelp();
 });
 
-els.paramVram.addEventListener('input', () => {
-    els.vramValue.textContent = els.paramVram.value === '0' ? '自动' : `${els.paramVram.value} MB`;
-});
-els.paramVram.addEventListener('change', () => doCmd('settings.set', { key: 'vram_budget_mb', value: parseInt(els.paramVram.value, 10) }));
+// 预算：滑块与数字输入框双向同步（滑块粗调，输入框精调）
+function syncBudget(kind, value, commit) {
+    const isVram = kind === 'vram';
+    const slider = isVram ? els.paramVram : els.paramRam;
+    const number = isVram ? els.vramNumber : els.ramNumber;
+    const label = isVram ? els.vramValue : els.ramValue;
+    const val = Math.max(0, parseInt(value, 10) || 0);
+    number.value = val ? val : '';
+    const sliderMax = parseInt(slider.max, 10) || val;
+    slider.value = val > 0 ? Math.min(val, sliderMax) : 0;
+    label.textContent = val ? `${val} MB` : '自动';
+    if (commit) {
+        doCmd('settings.set', { key: isVram ? 'vram_budget_mb' : 'ram_budget_mb', value: val });
+    }
+}
 
-els.paramRam.addEventListener('input', () => {
-    els.ramValue.textContent = els.paramRam.value === '0' ? '自动' : `${els.paramRam.value} MB`;
+els.paramVram.addEventListener('input', () => syncBudget('vram', els.paramVram.value, false));
+els.paramVram.addEventListener('change', () => syncBudget('vram', els.paramVram.value, true));
+els.vramNumber.addEventListener('change', () => syncBudget('vram', els.vramNumber.value, true));
+els.vramNumber.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); syncBudget('vram', els.vramNumber.value, true); }
 });
-els.paramRam.addEventListener('change', () => doCmd('settings.set', { key: 'ram_budget_mb', value: parseInt(els.paramRam.value, 10) }));
+
+els.paramRam.addEventListener('input', () => syncBudget('ram', els.paramRam.value, false));
+els.paramRam.addEventListener('change', () => syncBudget('ram', els.paramRam.value, true));
+els.ramNumber.addEventListener('change', () => syncBudget('ram', els.ramNumber.value, true));
+els.ramNumber.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); syncBudget('ram', els.ramNumber.value, true); }
+});
 
 els.loraFile.addEventListener('input', () => pendingTextareaValues.set('lora_file', els.loraFile.value));
 els.loraFile.addEventListener('blur', () => {

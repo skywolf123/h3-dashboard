@@ -105,8 +105,12 @@
         <h3>画布</h3>
         <div class="canvas-presets">
             <button type="button" class="btn btn-preset" data-canvas="384,256">384×256</button>
-            <button type="button" class="btn btn-preset" data-canvas="768,512">768×512</button>
+            <button type="button" class="btn btn-preset" data-canvas="640,352">640×352</button>
+            <button type="button" class="btn btn-preset" data-canvas="768,768">768×768</button>
+            <button type="button" class="btn btn-preset" data-canvas="832,480">832×480</button>
+            <button type="button" class="btn btn-preset" data-canvas="1024,1024">1024×1024</button>
             <button type="button" class="btn btn-preset" data-canvas="1280,736">1280×736</button>
+            <button type="button" class="btn btn-preset" data-canvas="1920,1088">1920×1088</button>
         </div>
         <div class="canvas-manual">
             <div class="field">
@@ -144,12 +148,18 @@
         <h3>预算</h3>
         <div class="field budget-group">
             <label>显存 VRAM (MB) <span id="vram-max-label"></span></label>
-            <input type="range" id="param-vram" min="0" max="32768" step="256">
+            <div class="budget-row">
+                <input type="range" id="param-vram" min="0" max="32768" step="256">
+                <input type="number" id="vram-number" min="0" max="262144" step="256" placeholder="自动">
+            </div>
             <output id="vram-value"></output>
         </div>
         <div class="field budget-group">
             <label>内存 RAM (MB) <span id="ram-max-label"></span></label>
-            <input type="range" id="param-ram" min="0" max="65536" step="256">
+            <div class="budget-row">
+                <input type="range" id="param-ram" min="0" max="65536" step="256">
+                <input type="number" id="ram-number" min="0" max="262144" step="256" placeholder="自动">
+            </div>
             <output id="ram-value"></output>
         </div>
 

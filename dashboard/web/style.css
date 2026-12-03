@@ -356,3 +356,23 @@ output { font-size: 11.5px; color: var(--fg-secondary); font-variant-numeric: ta
     padding: 0 5px;
     vertical-align: 1px;
 }
+
+/* 预算：滑块 + 数字输入框并用（滑块粗调，输入框精调） */
+.budget-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.budget-row input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.budget-row input[type="number"] {
+    flex: 0 0 82px;
+    width: 82px;
+    text-align: right;
+    height: 26px;
+    padding: 0 6px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
