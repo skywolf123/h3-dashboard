@@ -1,9 +1,26 @@
 {
   "presets": [
     {
+      "id": "test-fast",
+      "label_zh": "快速测试 · 384×256 / 1 秒",
+      "label_ru": "Быстрый тест 384x256",
+      "settings": {
+        "canvas": [384, 256],
+        "frames": 22,
+        "steps": 17,
+        "seed": 42,
+        "rough_mode": 0,
+        "vram_budget_mb": 0,
+        "ram_budget_mb": 0,
+        "refine_strength": 0.45,
+        "out_name": "",
+        "lora": { "file": null, "strength": 1.0, "preset": null }
+      }
+    },
+    {
       "id": "pi-h3-2step",
-      "label_zh": "pi-H3 2 步 · 832×480 / 107 帧（约 20–30 分钟/条）",
-      "label_ru": "pi-H3 2 шага",
+      "label_zh": "pi-H3 2 步 · 832×480 / 4 秒（最快出片）",
+      "label_ru": "pi-H3 2 шага 832x480",
       "settings": {
         "canvas": [832, 480],
         "frames": 107,
@@ -23,32 +40,15 @@
     },
     {
       "id": "fast-17",
-      "label_zh": "17 步 · 832×480（约 27 分钟/条）",
+      "label_zh": "17 步 · 832×480 / 4 秒（画质均衡）",
       "label_ru": "17 шагов 832x480",
       "settings": {
         "canvas": [832, 480],
-        "frames": 124,
+        "frames": 107,
         "steps": 17,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
-        "ram_budget_mb": 0,
-        "refine_strength": 0.45,
-        "out_name": "",
-        "lora": { "file": null, "strength": 1.0, "preset": null }
-      }
-    },
-    {
-      "id": "test-fast",
-      "label_zh": "快速测试 · 384×256 / 22 帧",
-      "label_ru": "Быстрый тест",
-      "settings": {
-        "canvas": [384, 256],
-        "frames": 22,
-        "steps": 17,
-        "seed": 42,
-        "rough_mode": 0,
-        "vram_budget_mb": 0,
+        "vram_budget_mb": 7000,
         "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
@@ -57,15 +57,15 @@
     },
     {
       "id": "quality-50step",
-      "label_zh": "50 步 · 832×480（最慢 · 约 62 分钟/条）",
+      "label_zh": "50 步 · 832×480 / 4 秒（最慢）",
       "label_ru": "50 шагов 832x480",
       "settings": {
         "canvas": [832, 480],
-        "frames": 124,
+        "frames": 107,
         "steps": 50,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
+        "vram_budget_mb": 7000,
         "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
