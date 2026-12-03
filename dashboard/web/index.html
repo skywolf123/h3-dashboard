@@ -121,8 +121,8 @@
                 <label for="canvas-h">高度</label>
                 <input type="number" id="canvas-h" min="144" max="1088" step="32" placeholder="H">
             </div>
-            <button id="btn-canvas-set" class="btn btn-secondary">应用</button>
         </div>
+        <div class="field-error" id="canvas-error"></div>
 
         <h3>帧数与种子</h3>
         <div class="param-grid">
@@ -144,6 +144,7 @@
                 <button type="button" id="btn-rough-help" class="help-btn" aria-label="关于该模式的说明">?</button>
             </label>
         </div>
+        <div class="field-error" id="param-error"></div>
 
         <h3>预算</h3>
         <div class="field budget-group">

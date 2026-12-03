@@ -258,7 +258,7 @@ textarea:focus, input:focus, select:focus {
 .preset-row { display: flex; gap: 8px; align-items: end; }
 .preset-row .select { flex: 1; }
 .canvas-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.canvas-manual { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 8px; }
+.canvas-manual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; margin-top: 8px; }
 .canvas-manual .field { margin-top: 0; }
 .canvas-manual .btn { width: auto; }
 .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
@@ -383,4 +383,19 @@ output { font-size: 11.5px; color: var(--fg-secondary); font-variant-numeric: ta
 .budget-row input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
+}
+
+/* 输入校验：不合法标红框，并在下方给出原因 */
+input.invalid,
+select.invalid,
+textarea.invalid {
+    border-color: #e5484d !important;
+    box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.18) !important;
+}
+.field-error {
+    min-height: 15px;
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #e5484d;
 }

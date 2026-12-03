@@ -44,7 +44,8 @@ const els = {
     btnTemplateLoad: document.getElementById('btn-template-load'),
     canvasW: document.getElementById('canvas-w'),
     canvasH: document.getElementById('canvas-h'),
-    btnCanvasSet: document.getElementById('btn-canvas-set'),
+    canvasError: document.getElementById('canvas-error'),
+    paramError: document.getElementById('param-error'),
     canvasPresets: document.querySelectorAll('.btn-preset'),
     paramFrames: document.getElementById('param-frames'),
     paramSteps: document.getElementById('param-steps'),
@@ -369,6 +370,10 @@ function renderParams() {
         const [w, h] = btn.dataset.canvas.split(',').map(Number);
         btn.classList.toggle('active', canvas[0] === w && canvas[1] === h);
     });
+    // 服务端已经接受过的值，清掉上一次的标红
+    els.canvasW.classList.remove('invalid');
+    els.canvasH.classList.remove('invalid');
+    if (els.canvasError) els.canvasError.textContent = '';
 
     // 滑块范围按物理显存给，不按「当前空闲」——空闲可能被别的进程（WSL/VM）占着，
     // 跟着空闲走会让滑块失去意义；空闲量放在标签里提示。
@@ -534,16 +539,49 @@ els.canvasPresets.forEach(btn => {
     });
 });
 
-els.btnCanvasSet.addEventListener('click', () => {
+// 画布宽高：失焦或回车即提交，不合法就标红并说明
+function commitCanvas() {
     const w = parseInt(els.canvasW.value, 10);
     const h = parseInt(els.canvasH.value, 10);
-    if (w && h) doCmd('settings.set', { key: 'canvas', value: [w, h] });
+    let msg = '', bad = '';
+    if (isNaN(w) || w % 32 || w < 144 || w > 1920) {
+        msg = '宽度须为 144–1920 之间、且是 32 的倍数'; bad = 'w';
+    } else if (isNaN(h) || h % 32 || h < 144 || h > 1088) {
+        msg = '高度须为 144–1088 之间、且是 32 的倍数'; bad = 'h';
+    }
+    els.canvasW.classList.toggle('invalid', bad === 'w');
+    els.canvasH.classList.toggle('invalid', bad === 'h');
+    els.canvasError.textContent = msg;
+    if (msg) return;
+    doCmd('settings.set', { key: 'canvas', value: [w, h] });
+}
+
+[els.canvasW, els.canvasH].forEach(input => {
+    input.addEventListener('change', commitCanvas);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commitCanvas(); input.blur(); }
+    });
 });
 
+// 单值输入：失焦或回车提交，超范围就标红
+const SCALAR_LIMITS = {
+    frames: { min: 16, max: 256, label: '帧数' },
+    steps: { min: 1, max: 100, label: '步数' },
+    seed: { min: 0, max: 2147483647, label: '种子' },
+};
+
 function bindNumberInput(input, key) {
-    input.addEventListener('change', () => {
-        const val = parseFloat(input.value);
-        if (!isNaN(val)) doCmd('settings.set', { key, value: val });
+    const lim = SCALAR_LIMITS[key];
+    const commit = () => {
+        const v = parseInt(input.value, 10);
+        const bad = isNaN(v) || v < lim.min || v > lim.max;
+        input.classList.toggle('invalid', bad);
+        els.paramError.textContent = bad ? `${lim.label}须为 ${lim.min}–${lim.max} 之间的整数` : '';
+        if (!bad) doCmd('settings.set', { key, value: v });
+    };
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
     });
 }
 bindNumberInput(els.paramFrames, 'frames');
