@@ -357,7 +357,7 @@ function renderParams() {
     const selectedGpu = gpus.find(g => g.index === s.gpu) || gpus[0];
     const freeMb = selectedGpu ? (selectedGpu.free_mb ?? (selectedGpu.total_mb - selectedGpu.used_mb)) : 8192;
 
-    syncFramePresets(s.frames ?? 56);
+    syncFramePresets(s.frames ?? 22);
     els.paramSteps.value = s.steps ?? 50;
     els.paramSeed.value = s.seed ?? 42;
     els.paramRough.checked = !!s.rough_mode;

@@ -55,8 +55,8 @@ DEFAULT_SETTINGS = {
     "mode": "t2va",
     "prompt": {"description": "", "soundscape": "", "music": ""},
     "canvas": [384, 256],
-    "frames": 56,
-    "steps": 50,
+    "frames": 22,
+    "steps": 17,
     "seed": 42,
     "rough_mode": 0,
     # 0 = 由引擎按可用容量自动规划（充分利用显存，把更多权重常驻）
