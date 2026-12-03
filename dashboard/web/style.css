@@ -375,4 +375,12 @@ output { font-size: 11.5px; color: var(--fg-secondary); font-variant-numeric: ta
     padding: 0 6px;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+/* 隐藏上下箭头：它们占住右侧空间，数字被挤得不整齐 */
+.budget-row input[type="number"]::-webkit-outer-spin-button,
+.budget-row input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
