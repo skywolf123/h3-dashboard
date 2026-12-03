@@ -2,15 +2,15 @@
   "presets": [
     {
       "id": "pi-h3-2step",
-      "label_zh": "pi-H3 2 步（最快 · 约 12 分钟/条）",
+      "label_zh": "pi-H3 2 步 · 832×480 / 107 帧（约 20–30 分钟/条）",
       "label_ru": "pi-H3 2 шага",
       "settings": {
         "canvas": [832, 480],
-        "frames": 124,
+        "frames": 107,
         "steps": 3,
         "seed": 42,
         "rough_mode": 0,
-        "vram_budget_mb": 0,
+        "vram_budget_mb": 7000,
         "ram_budget_mb": 0,
         "refine_strength": 0.45,
         "out_name": "",
