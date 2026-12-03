@@ -122,13 +122,18 @@
                 <input type="number" id="canvas-h" min="144" max="1088" step="32" placeholder="H">
             </div>
         </div>
-        <div class="field-error" id="canvas-error"></div>
 
         <h3>帧数与种子</h3>
         <div class="param-grid">
             <div class="field">
                 <label for="param-frames">帧数</label>
-                <input type="number" id="param-frames" min="16" max="256" step="1">
+                <select id="param-frames" class="select">
+                    <option value="22">22 帧 · 0.92 秒</option>
+                    <option value="56">56 帧 · 2.33 秒</option>
+                    <option value="73">73 帧 · 3.04 秒</option>
+                    <option value="107">107 帧 · 4.46 秒</option>
+                    <option value="124">124 帧 · 5.17 秒</option>
+                </select>
             </div>
             <div class="field">
                 <label for="param-steps">步数</label>
@@ -144,7 +149,6 @@
                 <button type="button" id="btn-rough-help" class="help-btn" aria-label="关于该模式的说明">?</button>
             </label>
         </div>
-        <div class="field-error" id="param-error"></div>
 
         <h3>预算</h3>
         <div class="field budget-group">

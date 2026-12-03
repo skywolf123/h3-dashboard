@@ -44,8 +44,6 @@ const els = {
     btnTemplateLoad: document.getElementById('btn-template-load'),
     canvasW: document.getElementById('canvas-w'),
     canvasH: document.getElementById('canvas-h'),
-    canvasError: document.getElementById('canvas-error'),
-    paramError: document.getElementById('param-error'),
     canvasPresets: document.querySelectorAll('.btn-preset'),
     paramFrames: document.getElementById('param-frames'),
     paramSteps: document.getElementById('param-steps'),
@@ -358,7 +356,7 @@ function renderParams() {
     const selectedGpu = gpus.find(g => g.index === s.gpu) || gpus[0];
     const freeMb = selectedGpu ? (selectedGpu.free_mb ?? (selectedGpu.total_mb - selectedGpu.used_mb)) : 8192;
 
-    els.paramFrames.value = s.frames ?? 56;
+    syncFramesSelect(s.frames ?? 56);
     els.paramSteps.value = s.steps ?? 50;
     els.paramSeed.value = s.seed ?? 42;
     els.paramRough.checked = !!s.rough_mode;
@@ -373,7 +371,6 @@ function renderParams() {
     // 服务端已经接受过的值，清掉上一次的标红
     els.canvasW.classList.remove('invalid');
     els.canvasH.classList.remove('invalid');
-    if (els.canvasError) els.canvasError.textContent = '';
 
     // 滑块范围按物理显存给，不按「当前空闲」——空闲可能被别的进程（WSL/VM）占着，
     // 跟着空闲走会让滑块失去意义；空闲量放在标签里提示。
@@ -408,14 +405,17 @@ function renderParams() {
 
 function renderLaunch() {
     const validation = state.validation || { ok: true, errors: [] };
-    if (validation.ok && validation.errors.length === 0) {
+    // 前端校验的报错和引擎侧的报错汇总到同一处显示
+    const client = Object.keys(clientErrors).map(k => clientErrors[k]).filter(Boolean);
+    const errors = [...(validation.errors || []), ...client];
+    if (errors.length === 0) {
         els.validationErrors.classList.add('hidden');
         els.validationErrors.innerHTML = '';
     } else {
         els.validationErrors.classList.remove('hidden');
-        els.validationErrors.innerHTML = '<ul>' + validation.errors.map(e => `<li>${escapeHtml(e)}</li>`).join('') + '</ul>';
+        els.validationErrors.innerHTML = '<ul>' + errors.map(e => `<li>${escapeHtml(e)}</li>`).join('') + '</ul>';
     }
-    els.btnGenerate.disabled = !validation.ok;
+    els.btnGenerate.disabled = errors.length > 0;
 }
 
 function renderQueue() {
@@ -539,19 +539,26 @@ els.canvasPresets.forEach(btn => {
     });
 });
 
-// 画布宽高：失焦或回车即提交，不合法就标红并说明
+// 前端校验：错误统一汇总到「开始生成」上方的提示区，输入框本身只标红
+const clientErrors = {};
+function setClientError(key, msg) {
+    if (msg) clientErrors[key] = msg; else delete clientErrors[key];
+    renderLaunch();
+}
+
+// 画布宽高：失焦或回车即提交
 function commitCanvas() {
     const w = parseInt(els.canvasW.value, 10);
     const h = parseInt(els.canvasH.value, 10);
     let msg = '', bad = '';
     if (isNaN(w) || w % 32 || w < 144 || w > 1920) {
-        msg = '宽度须为 144–1920 之间、且是 32 的倍数'; bad = 'w';
+        msg = '画布宽度须在 144–1920 之间、且是 32 的倍数'; bad = 'w';
     } else if (isNaN(h) || h % 32 || h < 144 || h > 1088) {
-        msg = '高度须为 144–1088 之间、且是 32 的倍数'; bad = 'h';
+        msg = '画布高度须在 144–1088 之间、且是 32 的倍数'; bad = 'h';
     }
     els.canvasW.classList.toggle('invalid', bad === 'w');
     els.canvasH.classList.toggle('invalid', bad === 'h');
-    els.canvasError.textContent = msg;
+    setClientError('canvas', msg);
     if (msg) return;
     doCmd('settings.set', { key: 'canvas', value: [w, h] });
 }
@@ -563,9 +570,8 @@ function commitCanvas() {
     });
 });
 
-// 单值输入：失焦或回车提交，超范围就标红
+// 单值输入：失焦或回车提交，超范围标红
 const SCALAR_LIMITS = {
-    frames: { min: 16, max: 256, label: '帧数' },
     steps: { min: 1, max: 100, label: '步数' },
     seed: { min: 0, max: 2147483647, label: '种子' },
 };
@@ -576,7 +582,7 @@ function bindNumberInput(input, key) {
         const v = parseInt(input.value, 10);
         const bad = isNaN(v) || v < lim.min || v > lim.max;
         input.classList.toggle('invalid', bad);
-        els.paramError.textContent = bad ? `${lim.label}须为 ${lim.min}–${lim.max} 之间的整数` : '';
+        setClientError(key, bad ? `${lim.label}须为 ${lim.min}–${lim.max} 之间的整数` : '');
         if (!bad) doCmd('settings.set', { key, value: v });
     };
     input.addEventListener('change', commit);
@@ -584,9 +590,27 @@ function bindNumberInput(input, key) {
         if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
     });
 }
-bindNumberInput(els.paramFrames, 'frames');
 bindNumberInput(els.paramSteps, 'steps');
 bindNumberInput(els.paramSeed, 'seed');
+
+// 帧数用下拉，选项是引擎实际支持的档位（引擎会把请求值向上取整到这些值）
+function syncFramesSelect(frames) {
+    const sel = els.paramFrames;
+    if (!sel) return;
+    const v = String(frames);
+    if (!Array.from(sel.options).some(o => o.value === v)) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = `${frames} 帧 · ${(frames / 24).toFixed(2)} 秒（自定义）`;
+        sel.appendChild(opt);
+    }
+    sel.value = v;
+}
+
+els.paramFrames.addEventListener('change', () => {
+    const v = parseInt(els.paramFrames.value, 10);
+    if (!isNaN(v)) doCmd('settings.set', { key: 'frames', value: v });
+});
 
 els.paramRough.addEventListener('change', () => doCmd('settings.set', { key: 'rough_mode', value: els.paramRough.checked ? 1 : 0 }));
 
